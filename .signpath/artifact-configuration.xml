@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configuración de artefacto de SignPath: firma solo el lanzador propio, Anonimizador.exe,
+     dentro del artefacto que sube GitHub Actions (la carpeta portátil comprimida). -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="Anonimizador.exe" product-name="Anonimizador Juridico" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

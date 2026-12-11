@@ -1,0 +1,120 @@
+# Compila la carpeta portátil desde el código, la firma con SignPath (solo en versiones) y la publica.
+# La firma necesita, en Settings > Secrets and variables > Actions del repositorio:
+#   variable SIGNPATH_ORGANIZATION_ID  · el identificador de la organización en SignPath
+#   variable SIGNPATH_PROJECT_SLUG     · el nombre corto del proyecto en SignPath (por ejemplo AnonimizadorJuridico)
+#   secreto  SIGNPATH_API_TOKEN        · el token del usuario de CI que SignPath crea para el proyecto
+# Sin esas tres, la versión se publica sin firmar (así se hace la primera, que SignPath pide ver antes de aprobar).
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    outputs:
+      artifact-id: ${{ steps.subir.outputs.artifact-id }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versión
+        id: version
+        env:
+          REF_TIPO: ${{ github.ref_type }}
+          REF_NOMBRE: ${{ github.ref_name }}
+        run: |
+          v=$(python3 -c "import re;print(re.search(r'VERSION = \"([^\"]+)\"', open('anonimizador/motor.py').read()).group(1))")
+          grep -q "\"ProductVersion\", \"$v\"" lanzador/recursos.rc || { echo "recursos.rc no dice ProductVersion $v"; exit 1; }
+          if [ "$REF_TIPO" = tag ] && [ "$REF_NOMBRE" != "v$v" ]; then
+            echo "La etiqueta $REF_NOMBRE no coincide con la versión $v de anonimizador/motor.py"; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Herramientas
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends p7zip-full mingw-w64
+
+      - name: Pruebas
+        run: python3 tests/correr.py
+
+      - name: Piezas de terceros (comprobadas por SHA-256)
+        run: sh descargar_piezas.sh "$RUNNER_TEMP/piezas"
+
+      - name: Carpeta portátil
+        run: PIEZAS="$RUNNER_TEMP/piezas" sh empaquetar.sh "$GITHUB_WORKSPACE/dist/AnonimizadorJuridico"
+
+      - name: Subir sin firmar
+        id: subir
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnonimizadorJuridico-sin-firmar
+          path: dist/AnonimizadorJuridico
+          if-no-files-found: error
+          retention-days: 14
+
+  firmar:
+    needs: compilar
+    if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Solicitud de firma en SignPath (un aprobador la autoriza a mano)
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ needs.compilar.outputs.artifact-id }}
+          parameters: |
+            version: "${{ needs.compilar.outputs.version }}"
+          wait-for-completion-timeout-in-seconds: 86400
+          output-artifact-directory: firmado/AnonimizadorJuridico
+
+      - name: Subir firmado
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnonimizadorJuridico-firmado
+          path: firmado/AnonimizadorJuridico
+          if-no-files-found: error
+
+  publicar:
+    needs: [compilar, firmar]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.compilar.result == 'success' && (needs.firmar.result == 'success' || needs.firmar.result == 'skipped')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bajar la carpeta (firmada si la hay)
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.firmar.result == 'success' && 'AnonimizadorJuridico-firmado' || 'AnonimizadorJuridico-sin-firmar' }}
+          path: dist/AnonimizadorJuridico
+
+      - name: Comprimir y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.compilar.outputs.version }}
+          FIRMADO: ${{ needs.firmar.result == 'success' }}
+          ETIQUETA: ${{ github.ref_name }}
+        run: |
+          zip_="AnonimizadorJuridico-$VERSION.zip"
+          (cd dist && zip -qr9 "../$zip_" AnonimizadorJuridico)
+          sha256sum "$zip_" > "$zip_.sha256"
+          if [ "$FIRMADO" = true ]; then firma="Anonimizador.exe firmado: código firmado gratis por SignPath.io, certificado de SignPath Foundation."; else firma="Esta versión no está firmada."; fi
+          printf '%s\n\nDescomprimir y abrir Anonimizador.exe. Instrucciones en LEAME.txt.\nSHA-256 del .zip en %s.sha256.\n\n[Code signing policy](CODE_SIGNING_POLICY.md)\n' "$firma" "$zip_" > notas.md
+          # la versión pudo crearse a mano desde la página de GitHub: entonces solo se le suben los archivos
+          if gh release view "$ETIQUETA" > /dev/null 2>&1; then
+            gh release upload "$ETIQUETA" "$zip_" "$zip_.sha256" --clobber
+            gh release edit "$ETIQUETA" --title "Anonimizador Jurídico $VERSION" --notes-file notas.md
+          else
+            gh release create "$ETIQUETA" "$zip_" "$zip_.sha256" --title "Anonimizador Jurídico $VERSION" --notes-file notas.md
+          fi

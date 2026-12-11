@@ -1,0 +1,135 @@
+ANONIMIZADOR JURÍDICO 3.0
+Software libre (licencia MIT) de Edward Cortés García
+Anonimiza datos personales en documentos jurídicos sin sacarlos de la computadora.
+
+CÓMO SE ABRE (no se instala nada)
+1. Clic derecho sobre el .zip > «Extraer todo». Deje la carpeta donde quiera (Documentos, una memoria USB).
+2. Doble clic en Anonimizador.exe. Se abre en su propia ventana.
+   La primera vez, Windows puede mostrar «Windows protegió su PC». Pasa con todo programa nuevo, aun
+   firmado, hasta que Windows lo ve descargado muchas veces: pulse «Más información» y luego «Ejecutar
+   de todas formas». Solo se pide una vez. Para evitarlo desde el principio: antes de extraer, clic
+   derecho sobre el .zip > Propiedades > marque «Desbloquear» > Aceptar.
+3. Para cerrarlo, cierre la ventana.
+
+No abra Anonimizador.exe desde dentro del .zip: primero hay que extraer la carpeta completa.
+Funciona en Windows 10 y 11 de 64 bits (usa el Microsoft Edge que ya trae Windows para mostrar la ventana).
+
+CÓMO SE USA
+1. Arrastre los documentos a la ventana o use «Elegir documentos» / «Elegir carpeta».
+2. «Buscar datos personales». Revise la lista: cada interruptor encendido se tacha; apáguelo para dejar
+   ese dato igual. «No tachar nunca» lo excluye también en los próximos casos (útil para nombres de
+   jueces, magistrados o funcionarios). Si falta algo, escríbalo en «¿Faltó algo?».
+3. «Anonimizar». Los originales no se tocan.
+   - Si eligió los documentos con los botones, los resultados quedan en una carpeta «Anonimizados» junto
+     a los originales.
+   - Si los arrastró, quedan en Documentos\Anonimizados\<fecha y hora>.
+   «Abrir carpeta de resultados» lo lleva directo. Siempre queda una bitácora del trabajo.
+«Letra A− / A+» cambia el tamaño de la letra y se recuerda para la próxima vez.
+
+QUÉ DATOS TACHA
+- Personas: nombres con sus formas abreviadas («el señor Pérez», «JUAN PÉREZ MORA»).
+- Identificación: cédulas (también escritas en letras), cédulas jurídicas, DIMEX, pasaportes, SSN y NIR.
+- Contacto: teléfonos, correos y direcciones exactas.
+- Bienes y dinero: fincas y folios reales, planos catastrados, placas, cuentas IBAN y tarjetas.
+- Fechas de nacimiento.
+- Datos sensibles (Ley N.° 8968, art. 3, inc. e): salud y diagnósticos (VIH, cáncer, trastornos,
+  embarazo, discapacidades), vida y orientación sexual, origen étnico (indígena, bribri, cabécar...),
+  religión, afiliación política o sindical y condición socioeconómica (pobreza, beneficiario del IMAS).
+- Personas menores de edad: su edad, su centro educativo y su grado escolar.
+- Expedientes judiciales: se tachan solos cuando el caso trata de violencia doméstica, menores, abuso
+  sexual, pensión alimentaria o salud mental; en los demás casos aparecen en la lista apagados, para que
+  usted decida.
+No toca los títulos de leyes ni el lenguaje jurídico («violación del deber», «5 años de prisión»).
+Los datos sensibles no tienen una forma fija como una cédula: se reconocen por listas de términos y frases
+(«padece de», «diagnosticado con», «de 9 años de edad»). Revise la lista antes de anonimizar.
+
+NOVEDADES DE LA VERSIÓN 3.0
+- Niveles con un clic: «Uso interno» (datos personales directos), «Publicar o compartir» (anonimización
+  completa con la guía ABC) y «Enviar a IA externa» (completa y con clave para la ida y vuelta).
+- «Ver dónde»: cada dato muestra la frase en que aparece y, en PDF e imágenes, la página con el dato resaltado.
+- Pestaña «Restaurar respuesta de IA»: pegue lo que respondió la IA sobre el documento anonimizado y el
+  programa vuelve a poner los nombres reales. Acepta también archivos .docx, .txt y .md. La clave nunca sale
+  de la computadora; puede usarse la del caso abierto o cargar un archivo CLAVE_REVERSIBLE_….csv.
+- Pestaña «No tachar nunca»: lista editable de nombres que deben quedar a la vista.
+- Rostros: se tapan siempre en fotos, escaneos y páginas (detector YuNet, sin internet).
+  Firmas manuscritas y sellos: se tapan en páginas escaneadas con la búsqueda profunda.
+- Word editable: para PDF escaneados e imágenes, opción de recibir también un .docx con el texto anonimizado.
+- Formatos antiguos: .doc, .xls, .ppt y los de LibreOffice (.odt, .ods, .odp) se convierten solos si la
+  computadora tiene Microsoft Office o LibreOffice.
+- Bitácora con huella SHA-256 del original y de cada resultado (constancia para el expediente).
+- Ventana en español, inglés o francés (ES, EN, FR arriba). Las etiquetas siguen el idioma elegido:
+  [PERSONA 1], [PERSON 1], [PERSONNE 1]. La bitácora queda en español.
+
+BÚSQUEDA PROFUNDA (GUÍA ABC)
+Después de «Buscar datos personales», el botón «Búsqueda profunda» revisa el mismo texto (sin repetir el
+OCR) y agrega lo que la búsqueda normal deja pasar, marcado como «posible, revisar»:
+A. Identidad: nombres poco comunes, otros números que pueden identificar.
+B. Contacto y ubicación: redes sociales, placas sin la palabra «placa».
+C. Datos sensibles.   D. Personas menores de edad: cualquier edad.   E. Violencia doméstica: expedientes.
+F. Identificación indirecta: cargo (Alcalde, Gestor 1…), dependencia (Contabilidad, Subproceso…),
+   cantón, fechas, número de oficio, y logos, sellos y membretes, que se tapan con un recuadro [IMAGEN].
+   Con estos datos se sabe quién firmó o recibió aunque el nombre esté tachado.
+G. Lo que se revisa a ojo: firmas manuscritas, sellos, fotos, anotaciones a mano.
+Sin la búsqueda profunda, el documento conserva cargos, fechas y membretes (útil para compartir un criterio
+dentro de la institución); con ella, queda anonimizado de verdad.
+
+IDIOMAS DE LOS DOCUMENTOS
+Español, inglés y francés, incluso mezclados en el mismo documento. Además de los datos costarricenses
+(cédulas, DIMEX, fincas, planos, placas), reconoce nombres con sus tratamientos (Mr., Mrs., Ms., Judge,
+Monsieur, Madame, Me, M., Mme), teléfonos de Estados Unidos, Francia y otros países, números de seguro
+social de Estados Unidos (SSN) y de Francia (NIR), IBAN europeos, pasaportes, fechas de nacimiento
+(born on, né le) y direcciones (residing at, demeurant).
+
+ARCHIVOS GRANDES
+Admite archivos de 400 MB y más. Probado con un PDF escaneado de 866 MB (36 páginas, unos 2 minutos y
+menos de 1 GB de memoria), un Word de 390 MB y un TIFF de 385 MB con 16 páginas. Mientras trabaja, la
+barra de abajo muestra el porcentaje y el tiempo que falta. «Detener» corta el trabajo en cualquier
+momento. Los PDF de cientos de páginas pueden tardar: cuente con unos segundos por página escaneada.
+
+FORMATOS
+.docx .docm .dotx .pptx .pptm .potx .xlsx .xlsm .xltx .pdf .rtf .jpg .jpeg .png .tif .tiff .bmp .webp .gif
+.txt .md .csv .tsv .html .htm .xml .json .eml
+.doc .dot .xls .ppt .pps .odt .ods .odp .wpd: se convierten solos si la computadora tiene Microsoft Office
+o LibreOffice; si no, ábralos y guárdelos como .docx, .pptx o .xlsx.
+
+QUÉ HACE
+- PDF: cada página sale como imagen con los datos tachados y su etiqueta, más una capa de texto completa
+  (la del OCR si estaba escaneada). Todas las páginas quedan buscables y sin rastro del texto original
+  ni de los metadatos. Las páginas giradas se enderezan.
+- Word, PowerPoint, Excel: reemplaza en cuerpo, tablas, encabezados, pies, notas, comentarios, cambios
+  controlados, notas del orador, celdas y metadatos, sin perder el formato. Las imágenes pegadas dentro
+  se leen con OCR y se tachan.
+- Imágenes: se tachan y se quitan los datos EXIF (incluida la ubicación GPS). Opcionalmente, también PDF con OCR.
+- La misma persona o dato lleva la misma etiqueta en todos los documentos del caso.
+
+LÍMITES
+- La detección es automática: nombres raros o extranjeros pueden escaparse y algunas palabras pueden
+  marcarse de más. Para eso está la revisión. Revise siempre el resultado antes de usarlo.
+- El OCR depende de la calidad del escaneo; manuscritos y sellos se leen mal. Los rostros, firmas y sellos se
+  detectan de forma automática y pueden escaparse: revise las imágenes a ojo.
+- «Guardar la clave para revertir» permite volver a identificar a las personas: el resultado queda
+  seudonimizado. Guárdela aparte y con acceso restringido.
+
+CONTENIDO DE LA CARPETA
+Anonimizador.exe  abre el programa
+app\              el programa
+runtime\          Python 3.12 portátil (python-build-standalone, licencia PSF)
+tesseract\        Tesseract OCR 5.4 para Windows (UB Mannheim, licencia Apache 2.0)
+tessdata\         idiomas del OCR: español, inglés, francés y orientación
+LICENSE           licencia MIT del programa
+TERCEROS.md       componentes de terceros y sus licencias (todas de código abierto)
+Preferencias y registro técnico: %LOCALAPPDATA%\AnonimizadorJuridico
+
+MARCA PROPIA (OPCIONAL)
+El programa viene con una marca neutra. Para mostrar el logo de su despacho, cree una carpeta «marca» junto
+a Anonimizador.exe con estos archivos (todos opcionales):
+  logo.png      logo cuadrado (256 × 256 o más)
+  favicon.ico   ícono de la ventana
+  firma.json    texto bajo el nombre, por idioma, por ejemplo:
+                {"es": "Mi Despacho Jurídico", "en": "My Law Firm", "fr": "Mon cabinet", "alt": "Logo de Mi Despacho"}
+La firma digital de Anonimizador.exe no cambia: la marca se lee al abrir el programa.
+
+PRIVACIDAD Y FIRMA DE CÓDIGO
+El programa no envía ningún dato a ninguna parte: no usa internet, no tiene telemetría ni actualizaciones
+automáticas. Todo el trabajo ocurre en esta computadora.
+Política de firma de código: ver CODE_SIGNING_POLICY.md en el repositorio del proyecto.

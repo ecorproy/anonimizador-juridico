@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anonimizador Jurídico</title>
+<meta name="description" content="Anonimiza datos personales en documentos jurídicos, sin que salgan de esta computadora.">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="estilo.css">
+<script src="textos.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="barra-sup">
+  <div class="marca">
+    <img class="marca-logo" src="marca.png" width="56" height="56" alt="">
+    <div>
+      <p class="marca-nombre" data-t="titulo">Anonimizador Jurídico</p>
+      <p class="marca-firma" data-t="firma">Software libre · Edward Cortés García</p>
+    </div>
+  </div>
+  <p class="pildora" id="ocr" data-tono="neutro" data-t="ocr_revisando">Revisando el OCR</p>
+  <div class="idioma" role="group" aria-label="Idioma" data-t-aria="idioma">
+    <button type="button" class="btn-texto" data-idioma="es" lang="es">ES</button>
+    <button type="button" class="btn-texto" data-idioma="en" lang="en">EN</button>
+    <button type="button" class="btn-texto" data-idioma="fr" lang="fr">FR</button>
+  </div>
+  <div class="letra" role="group" aria-label="Tamaño de la letra">
+    <span class="nota" aria-hidden="true" data-t="letra">Letra</span>
+    <button type="button" class="btn-texto" id="menos" data-t-aria="menos" aria-label="Letra más pequeña">A−</button>
+    <button type="button" class="btn-texto" id="mas" data-t-aria="mas" aria-label="Letra más grande">A+</button>
+  </div>
+</header>
+
+<nav class="pestanas" role="tablist" aria-label="Secciones">
+  <button type="button" role="tab" id="tab-anon" aria-controls="p-anon" aria-selected="true" data-t="tab_anon">Anonimizar</button>
+  <button type="button" role="tab" id="tab-rest" aria-controls="p-rest" aria-selected="false" data-t="tab_rest">Restaurar respuesta de IA</button>
+  <button type="button" role="tab" id="tab-excl" aria-controls="p-excl" aria-selected="false" data-t="tab_excl">No tachar nunca</button>
+</nav>
+
+<main class="mesa" id="p-anon" role="tabpanel" aria-labelledby="tab-anon">
+  <section class="panel" aria-labelledby="t-docs">
+    <h1 id="t-docs" data-t="docs">Documentos del caso</h1>
+    <div class="soltar" id="soltar">
+      <p class="soltar-titulo" data-t="soltar">Arrastre aquí los documentos</p>
+      <p class="nota" data-t="soltar_nota">Word, Excel, PowerPoint, PDF, RTF, imágenes, texto y formatos antiguos</p>
+      <div class="acciones-fila">
+        <button type="button" class="btn" id="elegir" data-t="elegir">Elegir documentos</button>
+        <button type="button" class="btn" id="carpeta" data-t="carpeta">Elegir carpeta</button>
+      </div>
+    </div>
+    <ul class="lista" id="lista" aria-label="Documentos agregados"></ul>
+    <button type="button" class="btn-texto" id="vaciar" hidden data-t="quitar_todos">Quitar todos</button>
+  </section>
+
+  <section class="panel" aria-labelledby="t-datos">
+    <div class="cabeza">
+      <h2 id="t-datos" data-t="datos_titulo">Datos que se van a tachar</h2>
+      <p class="contador" id="contador"></p>
+    </div>
+
+    <div id="vacio" class="vacio"><p data-t="vacio"></p></div>
+
+    <div id="revision" hidden>
+      <fieldset class="segmentos niveles">
+        <legend data-t="nivel">Nivel</legend>
+        <label><input type="radio" name="nivel" value="interno"><span data-t="nivel_interno">Uso interno</span></label>
+        <label><input type="radio" name="nivel" value="publicar"><span data-t="nivel_publicar">Publicar o compartir</span></label>
+        <label><input type="radio" name="nivel" value="ia"><span data-t="nivel_ia">Enviar a IA externa</span></label>
+      </fieldset>
+      <p class="nota" id="nivel-ayuda"></p>
+      <fieldset class="segmentos">
+        <legend data-t="estilo">Los nombres se cambian por</legend>
+        <label><input type="radio" name="estilo" value="etiqueta"><span id="muestra-etiqueta">[PERSONA 1]</span></label>
+        <label><input type="radio" name="estilo" value="iniciales"><span>J.C.P.M.</span></label>
+        <label><input type="radio" name="estilo" value="letras"><span id="muestra-letras">Persona A</span></label>
+      </fieldset>
+      <details class="guia" id="guia" hidden>
+        <summary><span data-t="guia">Guía ABC de la búsqueda profunda</span> <span class="nota" id="guia-resumen"></span></summary>
+        <ol class="guia-lista" id="guia-lista"></ol>
+      </details>
+      <p class="resumen" id="resumen"></p>
+      <div class="tabla" id="tabla"></div>
+      <div class="profunda">
+        <div>
+          <p class="profunda-titulo" data-t="profunda_titulo">¿Quiere anonimizar a fondo?</p>
+          <p class="nota" data-t="profunda_nota"></p>
+        </div>
+        <button type="button" class="btn" id="profunda" data-t="profunda">Búsqueda profunda</button>
+      </div>
+      <form class="agregar" id="agregar">
+        <label for="nuevo" data-t="falto">¿Faltó algo? Escríbalo tal como aparece</label>
+        <div class="agregar-fila">
+          <input id="nuevo" type="text" autocomplete="off" required>
+          <select id="nuevo-tipo" aria-label="Qué es" data-t-aria="que_es"></select>
+          <button type="submit" class="btn" data-t="agregar">Agregar</button>
+        </div>
+      </form>
+      <div class="casillas">
+        <label class="casilla" id="casilla-img" hidden><input type="checkbox" id="tapar-img"><span data-t="tapar_img"></span></label>
+        <label class="casilla"><input type="checkbox" id="pdfimg"><span data-t="pdf_img"></span></label>
+        <label class="casilla"><input type="checkbox" id="word"><span data-t="word"></span></label>
+        <label class="casilla"><input type="checkbox" id="clave"><span data-t="clave"></span></label>
+      </div>
+    </div>
+
+    <div id="resultado" hidden>
+      <ul class="resultados" id="resultados"></ul>
+      <p class="nota" id="ia-siguiente" hidden data-t="ia_siguiente"></p>
+      <div class="ruta">
+        <p class="nota" data-t="carpeta_res">Carpeta de resultados</p>
+        <p class="ruta-texto" id="ruta"></p>
+        <button type="button" class="btn-texto" id="copiar" data-t="copiar_ruta">Copiar ruta</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main class="hoja" id="p-rest" role="tabpanel" aria-labelledby="tab-rest" hidden>
+  <h2 data-t="rest_titulo">Restaurar la respuesta de una IA</h2>
+  <p class="nota medida" data-t="rest_nota"></p>
+  <div class="clave-fila">
+    <p id="rest-clave" class="clave-estado"></p>
+    <div class="acciones-fila">
+      <label class="btn" for="archivo-clave" data-t="rest_cargar">Cargar archivo de clave (.csv)</label>
+      <input type="file" id="archivo-clave" accept=".csv" class="oculto">
+      <button type="button" class="btn-texto" id="olvidar-clave" hidden data-t="rest_olvidar">Olvidar clave cargada</button>
+    </div>
+  </div>
+  <div class="dos">
+    <div class="campo">
+      <label for="rest-entrada" data-t="rest_entrada">Respuesta de la IA</label>
+      <textarea id="rest-entrada" rows="12"></textarea>
+    </div>
+    <div class="campo">
+      <label for="rest-salida" data-t="rest_salida">Con los nombres reales</label>
+      <textarea id="rest-salida" rows="12" readonly></textarea>
+    </div>
+  </div>
+  <div class="acciones-fila">
+    <button type="button" class="btn-principal" id="rest-boton"><span class="texto" data-t="rest_boton">Restaurar nombres</span><span class="giro" aria-hidden="true"></span></button>
+    <button type="button" class="btn" id="rest-copiar" data-t="rest_copiar">Copiar</button>
+  </div>
+  <p class="estado-titulo" id="rest-estado" role="status" aria-live="polite"></p>
+  <div class="archivo-rest">
+    <p data-t="rest_archivo">O restaure un archivo (.docx, .txt, .md)</p>
+    <div class="acciones-fila">
+      <label class="btn" for="rest-archivo" data-t="rest_elegir">Elegir archivo</label>
+      <input type="file" id="rest-archivo" accept=".docx,.txt,.md" class="oculto">
+      <button type="button" class="btn-texto" id="rest-abrir" hidden data-t="rest_abrir">Abrir carpeta</button>
+    </div>
+    <p class="ruta-texto" id="rest-archivo-estado" role="status" aria-live="polite"></p>
+  </div>
+</main>
+
+<main class="hoja" id="p-excl" role="tabpanel" aria-labelledby="tab-excl" hidden>
+  <h2 data-t="excl_titulo">Datos que nunca se tachan</h2>
+  <p class="nota medida" data-t="excl_nota"></p>
+  <form class="agregar" id="excl-form">
+    <label for="excl-nuevo" data-t="excl_nuevo">Nombre o dato</label>
+    <div class="agregar-fila dos-col">
+      <input id="excl-nuevo" type="text" autocomplete="off" required>
+      <button type="submit" class="btn" data-t="excl_agregar">Agregar a la lista</button>
+    </div>
+  </form>
+  <ul class="lista" id="excl-lista"></ul>
+</main>
+
+<footer class="accion" id="barra-accion">
+  <div class="estado">
+    <p class="estado-titulo" id="estado" role="status" aria-live="polite"></p>
+    <p class="estado-error" id="error" role="alert"></p>
+    <div class="progreso" id="progreso" hidden><span></span></div>
+  </div>
+  <div class="acciones-fila">
+    <button type="button" class="btn-texto" id="detener" hidden data-t="detener">Detener</button>
+    <button type="button" class="btn" id="secundaria" hidden></button>
+    <button type="button" class="btn-principal" id="principal">
+      <span class="texto">Buscar datos personales</span><span class="giro" aria-hidden="true"></span>
+    </button>
+  </div>
+</footer>
+</body>
+</html>
