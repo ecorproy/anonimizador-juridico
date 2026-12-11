@@ -4,6 +4,8 @@ Programa gratuito y de código abierto para Windows que anonimiza datos personal
 
 **[Descargar la última versión](../../releases/latest)** · [Code signing policy](CODE_SIGNING_POLICY.md) · [Licencia MIT](LICENSE) · [Componentes de terceros](TERCEROS.md)
 
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). La firma de código es gratuita, provista por SignPath.io con certificado de SignPath Foundation ([política de firma](CODE_SIGNING_POLICY.md)).
+
 ## Qué hace
 
 - Lee Word, PowerPoint, Excel, PDF (también escaneados), RTF, imágenes y texto, hasta 400 MB y más por archivo. Los formatos antiguos (.doc, .xls, .ppt, .odt) se convierten solos si hay Office o LibreOffice.
